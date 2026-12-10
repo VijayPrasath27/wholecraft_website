@@ -1,0 +1,560 @@
+<!-- Preloader for Initial 120 Frames -->
+<app-preloader />
+
+<!-- Real Three.js 3D Scroll-Scrubbed Stage (3 Merged Clips) -->
+<app-scroll-stage-3d />
+
+<div id="top" class="min-h-screen flex flex-col relative z-10">
+  <!-- A. Minimalist Floating Glass Navigation -->
+  <header class="fixed top-6 inset-x-0 z-40 px-gutter-md md:px-gutter-xl pointer-events-none">
+    <nav
+      aria-label="Primary navigation"
+      class="max-w-5xl mx-auto glass-nav rounded-full px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md pointer-events-auto"
+    >
+      <a
+        href="#top"
+        (click)="scrollToSection($event, '#top')"
+        class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2 py-1"
+      >
+        <img
+          src="assets/logos/wholecraft-logo.png"
+          alt="Wholecraft logo"
+          class="w-7 h-7 object-contain"
+        />
+        <span class="font-display font-bold text-[15px] tracking-tight text-on-surface">
+          Wholecraft
+        </span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-6">
+        <a
+          href="#work"
+          (click)="scrollToSection($event, '#work')"
+          class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+        >
+          Work
+        </a>
+        <a
+          href="#capabilities"
+          (click)="scrollToSection($event, '#capabilities')"
+          class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+        >
+          Capabilities
+        </a>
+        <a
+          href="#stack"
+          (click)="scrollToSection($event, '#stack')"
+          class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+        >
+          Tech Stack
+        </a>
+        <a
+          href="#process"
+          (click)="scrollToSection($event, '#process')"
+          class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+        >
+          Process
+        </a>
+      </div>
+
+      <button
+        type="button"
+        (click)="openProjectModal()"
+        class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2 text-label-md font-semibold hover:brightness-110 transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span>Start a Project</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="flex-1">
+    <!-- B. Hero Section -->
+    <section
+      class="relative pt-36 pb-20 md:pt-44 md:pb-28 px-gutter-md md:px-page-margin max-w-7xl mx-auto"
+    >
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div
+            class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card text-label-sm font-label uppercase tracking-widest text-primary"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            <span>WHOLECRAFT &bull; DIGITAL ENGINEERING STUDIO</span>
+          </div>
+
+          <h1
+            class="font-display text-display-xl-mobile md:text-display-xl text-on-surface tracking-tight"
+          >
+            Engineering Digital Flagships &amp; Scalable Platforms.
+          </h1>
+
+          <p class="text-body-lg text-on-surface-variant max-w-2xl">
+            We architect and ship full-stack software, tactile 3D web experiences, resilient cloud
+            infrastructure, and measurable growth systems for ambitious enterprises.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button
+              type="button"
+              (click)="openProjectModal()"
+              class="inline-flex items-center gap-2.5 rounded-full bg-primary text-on-primary px-6 py-3.5 text-label-lg font-semibold hover:brightness-110 transition-all duration-state-change shadow-lg shadow-primary/15"
+            >
+              <span>Start a Project</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_outward</span>
+            </button>
+
+            <a
+              href="#work"
+              (click)="scrollToSection($event, '#work')"
+              class="inline-flex items-center gap-2 rounded-full glass-card px-6 py-3.5 text-label-lg font-medium text-on-surface hover:border-primary/40 transition-all duration-state-change"
+            >
+              <span>Explore Work</span>
+              <span class="material-symbols-outlined text-[18px] text-secondary">south</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Hero Logo Only -->
+        <div class="lg:col-span-5 flex justify-center lg:justify-end">
+          <div
+            class="monolith-stage w-full max-w-[360px] h-[300px] flex items-center justify-center"
+            (mousemove)="onMonolithPointerMove($event)"
+            (mouseleave)="resetMonolithTilt()"
+          >
+            <div
+              class="monolith-rig flex items-center justify-center"
+              [style.transform]="monolithTransform()"
+            >
+              <img
+                src="assets/logos/wholecraft-logo.png"
+                alt="Wholecraft logo"
+                class="w-60 h-48 md:w-72 md:h-56 object-contain drop-shadow-[0_24px_48px_rgba(212,175,55,0.22)]"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C. Selected Platforms & Digital Products -->
+    <section
+      id="work"
+      class="py-section px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+    >
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div class="space-y-3">
+          <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+            SELECTED CASE STUDIES
+          </span>
+          <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+            Selected Platforms &amp; Digital Products
+          </h2>
+        </div>
+
+        <!-- Category Filter Pill Bar -->
+        <div
+          class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full glass-card self-start md:self-auto"
+          role="tablist"
+          aria-label="Filter platforms by category"
+        >
+          @for (cat of categories; track cat) {
+            <button
+              type="button"
+              role="tab"
+              [attr.aria-selected]="activeCategory() === cat"
+              (click)="setCategory(cat)"
+              class="px-3.5 py-1.5 rounded-full text-label-md transition-all duration-state-change"
+              [class.bg-primary]="activeCategory() === cat"
+              [class.text-on-primary]="activeCategory() === cat"
+              [class.text-on-surface-variant]="activeCategory() !== cat"
+              [class.hover:text-on-surface]="activeCategory() !== cat"
+            >
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        @for (study of filteredCaseStudies(); track study.id) {
+          <article
+            role="button"
+            tabindex="0"
+            (click)="openProjectDetail(study, $event)"
+            (keydown.enter)="openProjectDetail(study, $event)"
+            (keydown.space)="$event.preventDefault(); openProjectDetail(study, $event)"
+            [class.case-card-activating]="openingProjectId() === study.id"
+            class="case-card group cursor-pointer glass-card rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 hover:border-primary/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            @if (openingProjectId() === study.id) {
+              <!-- Champagne gold dispenser slot slit glow along top edge -->
+              <div
+                aria-hidden="true"
+                class="card-slot-glow pointer-events-none absolute top-0 inset-x-6 h-[2px] z-20 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_16px_2px_rgba(212,175,55,0.65)]"
+              ></div>
+            }
+            <!-- Single Uniform Desktop Browser Preview Stage -->
+            <div
+              class="device-stage relative h-60 md:h-64 rounded-lg bg-surface-container-low hairline-border overflow-hidden flex items-center justify-center p-4 md:p-5"
+            >
+              <!-- Desktop Frame -->
+              <div
+                class="device-desktop w-full h-full rounded-md bg-surface-container-high hairline-border flex flex-col overflow-hidden"
+              >
+                <div
+                  class="h-7 px-3 bg-surface-container flex items-center justify-between hairline-border-bottom shrink-0"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-outline"></span>
+                    <span class="w-2 h-2 rounded-full bg-outline"></span>
+                    <span class="w-2 h-2 rounded-full bg-primary/70"></span>
+                  </div>
+                  <span
+                    class="px-3 py-0.5 rounded-full bg-surface-container-low hairline-border font-label text-[10px] text-secondary truncate max-w-[200px]"
+                  >
+                    {{ study.desktopUrl }}
+                  </span>
+                  <span class="w-8"></span>
+                </div>
+                <div class="relative flex-1 overflow-hidden bg-surface-container">
+                  <img
+                    [src]="study.desktopImage"
+                    [alt]="study.title + ' desktop preview'"
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover object-top"
+                  />
+                  <div
+                    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(20,23,29,0.45),transparent_28%)]"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Copy -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-label-sm font-label uppercase tracking-wider">
+                <div class="flex items-center gap-2">
+                  <span class="text-primary">{{ study.tag }}</span>
+                  <span
+                    class="px-2 py-0.5 rounded-full bg-primary-container/50 border border-primary/30 text-[10px] text-primary"
+                  >
+                    {{ study.accentLabel }}
+                  </span>
+                </div>
+                <span class="text-secondary">{{ study.year }}</span>
+              </div>
+
+              <h3 class="font-display text-headline-md text-on-surface group-hover:text-primary transition-colors duration-state-change">
+                {{ study.title }}
+              </h3>
+
+              <p class="text-body-md text-on-surface-variant line-clamp-3">
+                {{ study.description }}
+              </p>
+
+              <div class="flex items-center justify-between gap-4 pt-2">
+                <div class="flex flex-wrap gap-2">
+                  @for (metric of study.metrics; track metric) {
+                    <span
+                      class="px-2.5 py-1 rounded-sm bg-surface-container-high hairline-border font-label text-label-sm text-secondary"
+                    >
+                      {{ metric }}
+                    </span>
+                  }
+                </div>
+
+                <span
+                  class="font-label text-label-sm text-primary whitespace-nowrap opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-state-change"
+                >
+                  View Project Details &rarr;
+                </span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- D. Six Specialized Engineering & Design Verticals -->
+    <section
+      id="capabilities"
+      class="py-section px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+    >
+      <div class="space-y-3 mb-12">
+        <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+          CORE CAPABILITIES
+        </span>
+        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+          Six Specialized Engineering &amp; Design Verticals
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (vertical of verticals; track vertical.id) {
+          <article
+            class="glass-card rounded-xl p-6 flex flex-col justify-between gap-6 hover:border-primary/40 transition-colors duration-state-change"
+          >
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div
+                  class="w-10 h-10 rounded-lg bg-primary-container/50 border border-primary/30 flex items-center justify-center text-primary"
+                >
+                  <span class="material-symbols-outlined text-[20px]">{{ vertical.icon }}</span>
+                </div>
+                <span class="font-label text-label-sm text-secondary tracking-widest">
+                  {{ vertical.index }} / {{ vertical.subtitle }}
+                </span>
+              </div>
+
+              <h3 class="font-display text-headline-sm text-on-surface">
+                {{ vertical.title }}
+              </h3>
+
+              <p class="text-body-md text-on-surface-variant">
+                {{ vertical.description }}
+              </p>
+            </div>
+
+            <div class="pt-4 hairline-border-top flex flex-wrap gap-2">
+              @for (deliv of vertical.deliverables; track deliv) {
+                <span class="font-label text-label-sm text-secondary">
+                  &bull; {{ deliv }}
+                </span>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- E. Production-Grade Engineering Stack -->
+    <section
+      id="stack"
+      class="py-section px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+    >
+      <div class="space-y-3 mb-12">
+        <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+          TECHNOLOGY MATRIX
+        </span>
+        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+          Production-Grade Engineering Stack
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        @for (group of techGroups; track group.id) {
+          <div class="glass-card rounded-xl p-6 space-y-5">
+            <div class="flex items-center justify-between hairline-border-bottom pb-4">
+              <h3 class="font-display text-headline-sm text-on-surface">{{ group.title }}</h3>
+              <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+                {{ group.badge }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              @for (item of group.items; track item.name) {
+                <div
+                  class="tech-tile rounded-lg bg-surface-container-low hairline-border p-3.5 flex items-center gap-3.5 transition-colors duration-state-change"
+                >
+                  <span class="material-symbols-outlined tech-icon text-[22px]">
+                    {{ item.icon }}
+                  </span>
+                  <div>
+                    <div class="text-body-md font-medium text-on-surface">{{ item.name }}</div>
+                    <div class="font-label text-label-sm text-secondary">{{ item.role }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- F. Metrics Strip -->
+    <section
+      id="process"
+      class="py-16 px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+    >
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        @for (metric of metrics; track metric.label) {
+          <div class="glass-card rounded-xl p-6 space-y-2">
+            <div class="font-display text-display-lg text-primary">{{ metric.value }}</div>
+            <div class="font-display text-headline-sm text-on-surface">{{ metric.label }}</div>
+            <p class="text-body-sm text-on-surface-variant">{{ metric.description }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- G. Final CTA Banner -->
+    <section class="py-16 px-gutter-md md:px-page-margin max-w-7xl mx-auto">
+      <div
+        class="glass-card rounded-xl p-8 md:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8 border-primary/25"
+      >
+        <div class="space-y-3 max-w-2xl">
+          <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+            READY TO SHIP
+          </span>
+          <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+            Build your next flagship with Wholecraft
+          </h2>
+          <p class="text-body-lg text-on-surface-variant">
+            From 3D interactive flagships to enterprise cloud platforms, let's architect your next
+            category-defining release.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="openProjectModal()"
+          class="inline-flex items-center justify-center gap-2.5 rounded-full bg-primary text-on-primary px-7 py-4 text-label-lg font-semibold hover:brightness-110 transition-all duration-state-change shrink-0"
+        >
+          <span>Start a Project</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="hairline-border-top py-10 px-gutter-md md:px-page-margin max-w-7xl w-full mx-auto">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/logos/wholecraft-logo.png" alt="Wholecraft logo" class="w-6 h-6 object-contain" />
+        <span class="font-display font-semibold text-body-md text-on-surface">Wholecraft</span>
+        <span class="text-body-sm text-secondary">&bull; &copy; {{ currentYear }}</span>
+      </div>
+
+      <div class="flex items-center gap-6 font-label text-label-sm text-secondary uppercase tracking-wider">
+        <a href="#work" (click)="scrollToSection($event, '#work')" class="hover:text-primary transition-colors">
+          Work
+        </a>
+        <a href="#capabilities" (click)="scrollToSection($event, '#capabilities')" class="hover:text-primary transition-colors">
+          Capabilities
+        </a>
+        <a href="#stack" (click)="scrollToSection($event, '#stack')" class="hover:text-primary transition-colors">
+          Stack
+        </a>
+        <button type="button" (click)="openProjectModal()" class="hover:text-primary transition-colors">
+          Contact
+        </button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Interactive Start a Project Modal -->
+@if (projectModalOpen()) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="project-modal-title"
+  >
+    <div class="glass-card rounded-xl max-w-lg w-full p-6 md:p-8 space-y-6 relative">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+            PROJECT BRIEF
+          </span>
+          <h3 id="project-modal-title" class="font-display text-headline-md text-on-surface mt-1">
+            Start a Project with Wholecraft
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="closeProjectModal()"
+          class="p-1.5 rounded-full hover:bg-white/10 text-secondary hover:text-on-surface transition-colors"
+          aria-label="Close modal"
+        >
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      @if (inquirySubmitted()) {
+        <div class="rounded-lg bg-surface-container-low hairline-border p-6 text-center space-y-3">
+          <span class="material-symbols-outlined text-success text-[36px]">check_circle</span>
+          <h4 class="font-display text-headline-sm text-on-surface">Brief Received</h4>
+          <p class="text-body-md text-on-surface-variant">
+            Thank you. Our engineering &amp; design leads will review your scope and respond within
+            24 hours.
+          </p>
+          <button
+            type="button"
+            (click)="closeProjectModal()"
+            class="mt-2 inline-flex items-center rounded-full bg-primary text-on-primary px-5 py-2 text-label-md font-semibold"
+          >
+            Done
+          </button>
+        </div>
+      } @else {
+        <form (submit)="submitInquiry($event)" class="space-y-4">
+          <div>
+            <label for="client-name" class="block font-label text-label-sm text-secondary mb-1.5">
+              YOUR NAME / COMPANY
+            </label>
+            <input
+              id="client-name"
+              type="text"
+              required
+              placeholder="Alex Rivera — Acme Labs"
+              class="w-full rounded-lg bg-surface-container-low hairline-border px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label for="client-email" class="block font-label text-label-sm text-secondary mb-1.5">
+              WORK EMAIL
+            </label>
+            <input
+              id="client-email"
+              type="email"
+              required
+              placeholder="alex@acmelabs.io"
+              class="w-full rounded-lg bg-surface-container-low hairline-border px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
+            />
+          </div>
+
+          <div>
+            <label for="client-scope" class="block font-label text-label-sm text-secondary mb-1.5">
+              PROJECT SCOPE
+            </label>
+            <textarea
+              id="client-scope"
+              rows="3"
+              required
+              placeholder="3D flagship web platform, full-stack SaaS architecture, or brand redesign..."
+              class="w-full rounded-lg bg-surface-container-low hairline-border px-3.5 py-2.5 text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              (click)="closeProjectModal()"
+              class="px-4 py-2.5 rounded-full text-label-md text-secondary hover:text-on-surface"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-2.5 text-label-md font-semibold hover:brightness-110"
+            >
+              <span>Send Brief</span>
+              <span class="material-symbols-outlined text-[16px]">send</span>
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+}
+
+<!-- Project Detail Modal with Tissue-From-Box Transition, Demo Notice & Feedback -->
+<app-project-detail-modal
+  [project]="selectedProject()"
+  [sourceRect]="selectedSourceRect()"
+  (closeModal)="closeProjectDetail()"
+/>
