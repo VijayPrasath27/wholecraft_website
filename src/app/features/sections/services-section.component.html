@@ -1,0 +1,43 @@
+<section
+  id="capabilities"
+  class="py-section px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+>
+  <div class="space-y-3 mb-12">
+    <span class="font-label text-label-sm uppercase tracking-widest text-primary">SERVICES</span>
+    <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+      Design and engineering services
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (vertical of verticals; track vertical.id) {
+      <article
+        class="glass-card rounded-xl p-6 flex flex-col justify-between gap-6 hover:border-primary/40 transition-colors duration-state-change"
+      >
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div
+              class="w-10 h-10 rounded-lg bg-primary-container/50 border border-primary/30 flex items-center justify-center text-primary"
+            >
+              <span aria-hidden="true" class="material-symbols-outlined text-[20px]">{{
+                vertical.icon
+              }}</span>
+            </div>
+            <span class="font-label text-label-sm text-secondary tracking-widest">
+              {{ vertical.index }} / {{ vertical.subtitle }}
+            </span>
+          </div>
+
+          <h3 class="font-display text-headline-sm text-on-surface">{{ vertical.title }}</h3>
+          <p class="text-body-md text-on-surface-variant">{{ vertical.description }}</p>
+        </div>
+
+        <div class="pt-4 hairline-border-top flex flex-wrap gap-2">
+          @for (deliverable of vertical.deliverables; track deliverable) {
+            <span class="font-label text-label-sm text-secondary">&bull; {{ deliverable }}</span>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>

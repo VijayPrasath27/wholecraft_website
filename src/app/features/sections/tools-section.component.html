@@ -1,0 +1,75 @@
+<section
+  #marquee
+  id="stack"
+  class="tech-stack py-14 md:py-20 hairline-border-top hairline-border-bottom"
+>
+  <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-8 md:mb-10">
+      <div class="space-y-3">
+        <span class="font-label text-label-sm uppercase tracking-widest text-primary">
+          TECHNOLOGY / TOOLKIT
+        </span>
+        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+          Tools behind the work
+        </h2>
+      </div>
+      <span class="font-label text-label-sm uppercase tracking-widest text-secondary">
+        Design &bull; Engineering &bull; Delivery
+      </span>
+    </div>
+  </div>
+
+  <div class="tech-stack__marquee">
+    @for (row of rows; track row.id; let rowIndex = $index) {
+      <div
+        class="tech-stack__viewport"
+        [attr.aria-hidden]="rowIndex === 1 ? 'true' : null"
+        (pointerdown)="onPointerDown($event, rowIndex)"
+        (pointermove)="onPointerMove($event, rowIndex)"
+        (pointerup)="onPointerUp($event, rowIndex)"
+        (pointercancel)="onPointerUp($event, rowIndex)"
+      >
+        <div #track class="tech-stack__track">
+          <div
+            #copy
+            class="tech-stack__copy"
+            [attr.role]="rowIndex === 0 ? 'list' : null"
+            [attr.aria-label]="rowIndex === 0 ? 'Technology stack' : null"
+          >
+            @for (technology of row.items; track technology.name) {
+              <span class="tech-stack__item" [attr.role]="rowIndex === 0 ? 'listitem' : null">
+                <span class="tech-stack__icon" aria-hidden="true">
+                  @if (technology.brandIcon; as brandIcon) {
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <path [attr.d]="brandIcon.path" fill="currentColor" />
+                    </svg>
+                  } @else {
+                    <span class="material-symbols-outlined">{{ technology.icon }}</span>
+                  }
+                </span>
+                <span class="tech-stack__name">{{ technology.name }}</span>
+              </span>
+            }
+          </div>
+
+          <div class="tech-stack__copy tech-stack__copy--duplicate" aria-hidden="true">
+            @for (technology of row.items; track technology.name) {
+              <span class="tech-stack__item">
+                <span class="tech-stack__icon" aria-hidden="true">
+                  @if (technology.brandIcon; as brandIcon) {
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <path [attr.d]="brandIcon.path" fill="currentColor" />
+                    </svg>
+                  } @else {
+                    <span class="material-symbols-outlined">{{ technology.icon }}</span>
+                  }
+                </span>
+                <span class="tech-stack__name">{{ technology.name }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

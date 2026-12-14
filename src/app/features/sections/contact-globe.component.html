@@ -1,0 +1,58 @@
+<div #globeContainer class="relative h-full w-full overflow-hidden">
+  <svg
+    #globeSvg
+    viewBox="0 0 480 320"
+    role="group"
+    aria-label="Interactive globe. Drag to rotate, or focus it and use the arrow keys."
+    tabindex="0"
+    class="h-full w-full touch-none cursor-grab select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+    [class.cursor-grabbing]="isDragging()"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerUp($event)"
+    (keydown)="onKeyDown($event)"
+  >
+    <defs>
+      <radialGradient id="contact-globe-fill" cx="42%" cy="35%">
+        <stop offset="0%" stop-color="#D4AF37" stop-opacity=".08" />
+        <stop offset="100%" stop-color="#0B0D10" stop-opacity=".12" />
+      </radialGradient>
+    </defs>
+    <circle #globeFill fill="url(#contact-globe-fill)" />
+    <path
+      #graticule
+      aria-hidden="true"
+      fill="none"
+      stroke="#94A3B8"
+      stroke-opacity=".14"
+      stroke-width=".55"
+    />
+    <path
+      #countryBorders
+      aria-hidden="true"
+      fill="none"
+      stroke="#F8FAFC"
+      stroke-opacity=".78"
+      stroke-width=".65"
+      stroke-linejoin="round"
+    />
+    <path
+      #sphere
+      aria-hidden="true"
+      fill="none"
+      stroke="#F8FAFC"
+      stroke-opacity=".72"
+      stroke-width=".9"
+    />
+  </svg>
+
+  @if (mapLoadError()) {
+    <p
+      class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface-container/90 px-3 py-1 text-label-sm text-secondary"
+      role="status"
+    >
+      {{ mapLoadError() }}
+    </p>
+  }
+</div>

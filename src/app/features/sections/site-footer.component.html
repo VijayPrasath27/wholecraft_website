@@ -1,0 +1,82 @@
+<footer class="hairline-border-top px-gutter-md md:px-page-margin">
+  <div class="max-w-7xl mx-auto py-12 md:py-14">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+      <div class="space-y-4">
+        <a
+          href="#top"
+          (click)="scrollToSection($event, '#top')"
+          class="inline-flex items-center gap-2.5"
+        >
+          <img src="assets/logos/wholecraft-logo.png" alt="" class="w-7 h-7 object-contain" />
+          <span class="font-display font-semibold text-body-md text-on-surface">Wholecraft</span>
+        </a>
+        <p class="text-body-sm text-on-surface-variant max-w-xs">
+          Web design and engineering for useful, well-made digital products.
+        </p>
+      </div>
+
+      <nav aria-label="Footer navigation" class="space-y-4">
+        <h2 class="font-label text-label-sm uppercase tracking-widest text-secondary">Explore</h2>
+        <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-body-sm">
+          <a
+            href="#work"
+            (click)="scrollToSection($event, '#work')"
+            class="text-on-surface-variant hover:text-primary transition-colors"
+          >
+            Work
+          </a>
+          <a
+            href="#capabilities"
+            (click)="scrollToSection($event, '#capabilities')"
+            class="text-on-surface-variant hover:text-primary transition-colors"
+          >
+            Capabilities
+          </a>
+          <a
+            href="#stack"
+            (click)="scrollToSection($event, '#stack')"
+            class="text-on-surface-variant hover:text-primary transition-colors"
+          >
+            Tools
+          </a>
+          <a
+            href="#process"
+            (click)="scrollToSection($event, '#process')"
+            class="text-on-surface-variant hover:text-primary transition-colors"
+          >
+            Process
+          </a>
+        </div>
+      </nav>
+
+      <div class="space-y-4 md:text-right">
+        <h2 class="font-label text-label-sm uppercase tracking-widest text-secondary">
+          Have a project in mind?
+        </h2>
+        <a
+          href="#contact"
+          (click)="scrollToSection($event, '#contact')"
+          class="inline-flex items-center gap-2 text-body-md font-medium text-primary hover:text-on-surface transition-colors"
+        >
+          Visit the contact form
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]"
+            >arrow_outward</span
+          >
+        </a>
+      </div>
+    </div>
+
+    <div
+      class="hairline-border-top mt-10 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <span class="text-body-sm text-secondary">&copy; {{ currentYear }} Wholecraft</span>
+      <a
+        href="#top"
+        (click)="scrollToSection($event, '#top')"
+        class="text-body-sm text-secondary hover:text-on-surface transition-colors"
+      >
+        Back to top &uarr;
+      </a>
+    </div>
+  </div>
+</footer>

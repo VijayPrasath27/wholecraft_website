@@ -1,0 +1,21 @@
+<section
+  id="process"
+  class="py-16 px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+>
+  <div class="space-y-3 mb-12">
+    <span class="font-label text-label-sm uppercase tracking-widest text-primary">HOW WE WORK</span>
+    <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+      A clear process
+    </h2>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    @for (step of processSteps; track step.index) {
+      <article class="glass-card rounded-xl p-6 space-y-2">
+        <div class="font-label text-label-sm tracking-widest text-primary">{{ step.index }}</div>
+        <h3 class="font-display text-headline-sm text-on-surface">{{ step.label }}</h3>
+        <p class="text-body-sm text-on-surface-variant">{{ step.description }}</p>
+      </article>
+    }
+  </div>
+</section>
