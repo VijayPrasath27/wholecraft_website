@@ -1,0 +1,62 @@
+<main
+  class="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#0B0D10] px-gutter-md py-16 text-center"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(212,175,55,0.11),transparent_52%)]"
+  ></div>
+
+  <div class="relative z-10 mx-auto flex max-w-3xl flex-col items-center">
+    <a
+      routerLink="/"
+      class="mb-14 inline-flex items-center gap-2.5 rounded-full px-3 py-2 text-on-surface transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <img src="assets/logos/wholecraft-logo.png" alt="" class="h-8 w-8 object-contain" />
+      <span class="font-display text-body-md font-semibold">Wholecraft</span>
+    </a>
+
+    <p class="font-label text-label-sm uppercase tracking-[0.24em] text-primary">
+      404 <span aria-hidden="true">&bull;</span> Page not found
+    </p>
+
+    <div class="my-4">
+      <app-fuzzy-text
+        text="404"
+        fontSize="clamp(7rem, 22vw, 14rem)"
+        color="currentColor"
+        [colorSplit]="0"
+        trigger="hover"
+        direction="horizontal"
+        [baseIntensity]="0.2"
+        [hoverIntensity]="0.93"
+        [fuzzRange]="30"
+        [sliceSize]="1"
+        [fps]="60"
+        [transitionDuration]="0"
+        [intro]="true"
+        [introDuration]="1400"
+        [letterSpacing]="9"
+        [enableHover]="true"
+        [clickEffect]="true"
+        [glitchMode]="false"
+        [glitchInterval]="2000"
+        [glitchDuration]="200"
+      />
+    </div>
+
+    <h1 class="font-display text-headline-lg-mobile md:text-headline-lg text-on-surface">
+      This page doesn’t exist.
+    </h1>
+    <p class="mt-3 max-w-lg text-body-md text-on-surface-variant">
+      The address may be wrong, or the page may have moved. Head back to the Wholecraft homepage.
+    </p>
+
+    <a
+      routerLink="/"
+      class="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-label-md font-semibold text-on-primary transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_back</span>
+      Back to home
+    </a>
+  </div>
+</main>

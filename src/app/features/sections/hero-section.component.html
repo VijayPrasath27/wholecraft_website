@@ -1,0 +1,68 @@
+<section
+  class="relative pt-36 pb-20 md:pt-44 md:pb-28 px-gutter-md md:px-page-margin max-w-7xl mx-auto"
+>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+    <div class="lg:col-span-7 space-y-6">
+      <div
+        class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card text-label-sm font-label uppercase tracking-widest text-primary"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+        <span>WHOLECRAFT &bull; WEB DESIGN AND ENGINEERING</span>
+      </div>
+
+      <h1
+        class="font-display text-display-xl-mobile md:text-display-xl text-on-surface tracking-tight"
+      >
+        Web platforms, booking tools, and 3D property experiences.
+      </h1>
+
+      <p class="text-body-lg text-on-surface-variant max-w-2xl">
+        We design and build web applications for travel, local services, and property. Explore
+        selected projects and the tools behind them.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <a
+          href="#contact"
+          (click)="scrollToSection($event, '#contact')"
+          class="inline-flex items-center gap-2.5 rounded-full bg-primary text-on-primary px-6 py-3.5 text-label-lg font-semibold hover:brightness-110 transition-all duration-state-change shadow-lg shadow-primary/15"
+        >
+          <span>Contact Wholecraft</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]"
+            >arrow_outward</span
+          >
+        </a>
+
+        <a
+          href="#work"
+          (click)="scrollToSection($event, '#work')"
+          class="inline-flex items-center gap-2 rounded-full glass-card px-6 py-3.5 text-label-lg font-medium text-on-surface hover:border-primary/40 transition-all duration-state-change"
+        >
+          <span>Explore Work</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-secondary"
+            >south</span
+          >
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 flex justify-center lg:justify-end">
+      <div
+        class="monolith-stage w-full max-w-[360px] h-[300px] flex items-center justify-center"
+        (mousemove)="onMonolithPointerMove($event)"
+        (mouseleave)="resetMonolithTilt()"
+      >
+        <div
+          class="monolith-rig flex items-center justify-center"
+          [style.transform]="monolithTransform()"
+        >
+          <img
+            src="assets/logos/wholecraft-logo.png"
+            alt="Wholecraft"
+            class="w-60 h-48 md:w-72 md:h-56 object-contain drop-shadow-[0_24px_48px_rgba(212,175,55,0.22)]"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,109 @@
+<header class="fixed top-6 inset-x-0 z-40 px-gutter-md md:px-gutter-xl pointer-events-none">
+  <nav
+    aria-label="Primary navigation"
+    class="relative max-w-5xl mx-auto glass-nav rounded-full px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md pointer-events-auto"
+  >
+    <a
+      href="#top"
+      (click)="scrollToSection($event, '#top')"
+      class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full px-2 py-1"
+    >
+      <img
+        src="assets/logos/wholecraft-logo.png"
+        alt="Wholecraft logo"
+        class="w-7 h-7 object-contain"
+      />
+      <span class="font-display font-bold text-[15px] tracking-tight text-on-surface">
+        Wholecraft
+      </span>
+    </a>
+
+    <div class="hidden md:flex items-center gap-6">
+      <a
+        href="#work"
+        (click)="scrollToSection($event, '#work')"
+        class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+      >
+        Work
+      </a>
+      <a
+        href="#capabilities"
+        (click)="scrollToSection($event, '#capabilities')"
+        class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+      >
+        Capabilities
+      </a>
+      <a
+        href="#stack"
+        (click)="scrollToSection($event, '#stack')"
+        class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+      >
+        Tools
+      </a>
+      <a
+        href="#process"
+        (click)="scrollToSection($event, '#process')"
+        class="text-body-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+      >
+        Process
+      </a>
+    </div>
+
+    <button
+      type="button"
+      class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      [attr.aria-expanded]="mobileMenuOpen()"
+      aria-controls="mobile-navigation"
+      [attr.aria-label]="mobileMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
+      (click)="mobileMenuOpen.update((open) => !open)"
+    >
+      <span aria-hidden="true" class="material-symbols-outlined">
+        {{ mobileMenuOpen() ? 'close' : 'menu' }}
+      </span>
+    </button>
+
+    <a
+      href="#contact"
+      (click)="scrollToSection($event, '#contact')"
+      class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-4 py-2 text-label-md font-semibold hover:brightness-110 transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      Contact
+    </a>
+
+    @if (mobileMenuOpen()) {
+      <div
+        id="mobile-navigation"
+        class="absolute top-full left-0 right-0 mt-2 md:hidden glass-card rounded-2xl p-4 flex flex-col gap-3"
+      >
+        <a
+          href="#work"
+          (click)="scrollToSection($event, '#work')"
+          class="rounded-lg px-3 py-2 text-body-sm text-on-surface"
+        >
+          Work
+        </a>
+        <a
+          href="#capabilities"
+          (click)="scrollToSection($event, '#capabilities')"
+          class="rounded-lg px-3 py-2 text-body-sm text-on-surface"
+        >
+          Capabilities
+        </a>
+        <a
+          href="#stack"
+          (click)="scrollToSection($event, '#stack')"
+          class="rounded-lg px-3 py-2 text-body-sm text-on-surface"
+        >
+          Tools
+        </a>
+        <a
+          href="#process"
+          (click)="scrollToSection($event, '#process')"
+          class="rounded-lg px-3 py-2 text-body-sm text-on-surface"
+        >
+          Process
+        </a>
+      </div>
+    }
+  </nav>
+</header>

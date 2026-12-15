@@ -1,6 +1,6 @@
 {
   "totalFrames": 705,
-  "initialPreloadCount": 120,
+  "initialPreloadCount": 16,
   "fps": 30,
   "frames": [
     "assets/frames/frame_0001.jpg",
@@ -708,28 +708,5 @@
     "assets/frames/frame_0703.jpg",
     "assets/frames/frame_0704.jpg",
     "assets/frames/frame_0705.jpg"
-  ],
-  "segments": [
-    {
-      "id": "coding",
-      "label": "01 / CODING",
-      "clipName": "coding-videoslides",
-      "startFrame": 0,
-      "endFrame": 234
-    },
-    {
-      "id": "chip",
-      "label": "02 / SILICON",
-      "clipName": "chip-videoslides",
-      "startFrame": 235,
-      "endFrame": 469
-    },
-    {
-      "id": "fusion",
-      "label": "03 / CONVERGENCE",
-      "clipName": "codingpluschip_animationslides",
-      "startFrame": 470,
-      "endFrame": 704
-    }
   ]
 }

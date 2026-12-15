@@ -1,0 +1,132 @@
+<section
+  id="work"
+  class="py-section px-gutter-md md:px-page-margin max-w-7xl mx-auto hairline-border-top"
+>
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+    <div class="space-y-3">
+      <span class="font-label text-label-sm uppercase tracking-widest text-primary">PROJECTS</span>
+      <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface">
+        Recent work
+      </h2>
+    </div>
+
+    <div
+      class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-full glass-card self-start md:self-auto"
+      role="group"
+      aria-label="Filter projects by category"
+    >
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          [attr.aria-pressed]="activeCategory() === category"
+          (click)="setCategory(category)"
+          class="px-3.5 py-1.5 rounded-full text-label-md transition-all duration-state-change"
+          [class.bg-primary]="activeCategory() === category"
+          [class.text-on-primary]="activeCategory() === category"
+          [class.text-on-surface-variant]="activeCategory() !== category"
+          [class.hover:text-on-surface]="activeCategory() !== category"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    @for (study of filteredCaseStudies(); track study.id) {
+      <article
+        role="button"
+        tabindex="0"
+        (click)="openProject.emit({ study, event: $event })"
+        (keydown.enter)="openProject.emit({ study, event: $event })"
+        (keydown.space)="$event.preventDefault(); openProject.emit({ study, event: $event })"
+        [class.case-card-activating]="openingProjectId() === study.id"
+        [attr.aria-label]="'View details for ' + study.title"
+        class="case-card group cursor-pointer glass-card rounded-xl p-6 md:p-8 flex flex-col justify-between gap-6 hover:border-primary/40 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        @if (openingProjectId() === study.id) {
+          <div
+            aria-hidden="true"
+            class="card-slot-glow pointer-events-none absolute top-0 inset-x-6 h-[2px] z-20 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_16px_2px_rgba(212,175,55,0.65)]"
+          ></div>
+        }
+
+        <div
+          class="device-stage relative h-60 md:h-64 rounded-lg bg-surface-container-low hairline-border overflow-hidden flex items-center justify-center p-4 md:p-5"
+        >
+          <div
+            class="device-desktop w-full h-full rounded-md bg-surface-container-high hairline-border flex flex-col overflow-hidden"
+          >
+            <div
+              class="h-7 px-3 bg-surface-container flex items-center justify-between hairline-border-bottom shrink-0"
+            >
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-outline"></span>
+                <span class="w-2 h-2 rounded-full bg-outline"></span>
+                <span class="w-2 h-2 rounded-full bg-primary/70"></span>
+              </div>
+              <span
+                class="px-3 py-0.5 rounded-full bg-surface-container-low hairline-border font-label text-[10px] text-secondary truncate max-w-[200px]"
+              >
+                {{ study.desktopUrl }}
+              </span>
+              <span class="w-8"></span>
+            </div>
+            <div class="relative flex-1 overflow-hidden bg-surface-container">
+              <img
+                [src]="study.desktopImage"
+                [alt]="study.title + ' desktop preview'"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover object-top"
+              />
+              <div
+                class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(20,23,29,0.45),transparent_28%)]"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div
+            class="flex items-center justify-between text-label-sm font-label uppercase tracking-wider"
+          >
+            <div class="flex items-center gap-2">
+              <span class="text-primary">{{ study.tag }}</span>
+              <span
+                class="px-2 py-0.5 rounded-full bg-primary-container/50 border border-primary/30 text-[10px] text-primary"
+              >
+                {{ study.accentLabel }}
+              </span>
+            </div>
+            <span class="text-secondary">{{ study.year }}</span>
+          </div>
+
+          <h3
+            class="font-display text-headline-md text-on-surface group-hover:text-primary transition-colors duration-state-change"
+          >
+            {{ study.title }}
+          </h3>
+          <p class="text-body-md text-on-surface-variant line-clamp-3">{{ study.description }}</p>
+
+          <div class="flex items-center justify-between gap-4 pt-2">
+            <div class="flex flex-wrap gap-2">
+              @for (detail of study.details; track detail) {
+                <span
+                  class="px-2.5 py-1 rounded-sm bg-surface-container-high hairline-border font-label text-label-sm text-secondary"
+                >
+                  {{ detail }}
+                </span>
+              }
+            </div>
+            <span
+              class="font-label text-label-sm text-primary whitespace-nowrap opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-state-change"
+            >
+              View Project Details &rarr;
+            </span>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+</section>

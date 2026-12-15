@@ -1,17 +1,5 @@
 import { Injectable, OnDestroy, signal } from '@angular/core';
-import { FrameManifest, FrameSegment } from '../models/frame-manifest.model';
-
-const DEFAULT_SEGMENTS: FrameSegment[] = [
-  { id: 'coding', label: '01 / CODING', clipName: 'coding-videoslides', startFrame: 0, endFrame: 0 },
-  { id: 'chip', label: '02 / SILICON', clipName: 'chip-videoslides', startFrame: 0, endFrame: 0 },
-  {
-    id: 'fusion',
-    label: '03 / CONVERGENCE',
-    clipName: 'codingpluschip_animationslides',
-    startFrame: 0,
-    endFrame: 0,
-  },
-];
+import { FrameManifest } from '../models/frame-manifest.model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,12 +9,18 @@ export class FrameSequenceService implements OnDestroy {
   readonly isInitialReady = signal<boolean>(false);
   readonly totalFrames = signal<number>(0);
   readonly hasFrames = signal<boolean>(false);
-  readonly segments = signal<FrameSegment[]>(DEFAULT_SEGMENTS);
+  readonly frameRevision = signal<number>(0);
 
   private frameUrls: string[] = [];
   private frames: Array<HTMLImageElement | null> = [];
   private destroyed = false;
-  private backgroundQueueRunning = false;
+  private readonly frameWindowRadius = 12;
+  private readonly maxConcurrentLoads = 4;
+  private currentWindowStart = 0;
+  private currentWindowEnd = -1;
+  private lastRequestedCenter = 0;
+  private pendingFrames: number[] = [];
+  private loadingFrames = new Set<number>();
 
   async initialize(): Promise<void> {
     try {
@@ -47,39 +41,7 @@ export class FrameSequenceService implements OnDestroy {
       this.hasFrames.set(true);
       this.frames = new Array<HTMLImageElement | null>(this.frameUrls.length).fill(null);
 
-      if (manifest.segments?.length) {
-        this.segments.set(manifest.segments);
-      } else {
-        const third = Math.floor(this.frameUrls.length / 3);
-        this.segments.set([
-          {
-            id: 'coding',
-            label: '01 / CODING',
-            clipName: 'coding-videoslides',
-            startFrame: 0,
-            endFrame: Math.max(0, third - 1),
-          },
-          {
-            id: 'chip',
-            label: '02 / SILICON',
-            clipName: 'chip-videoslides',
-            startFrame: third,
-            endFrame: Math.max(third, third * 2 - 1),
-          },
-          {
-            id: 'fusion',
-            label: '03 / CONVERGENCE',
-            clipName: 'codingpluschip_animationslides',
-            startFrame: third * 2,
-            endFrame: this.frameUrls.length - 1,
-          },
-        ]);
-      }
-
-      const initialTarget = Math.min(
-        manifest.initialPreloadCount || 120,
-        this.frameUrls.length,
-      );
+      const initialTarget = Math.min(manifest.initialPreloadCount || 16, this.frameUrls.length, 16);
 
       await this.preloadBatch(0, initialTarget, (completed) => {
         const pct = Math.min(100, Math.round((completed / initialTarget) * 100));
@@ -90,10 +52,7 @@ export class FrameSequenceService implements OnDestroy {
 
       this.preloadProgress.set(100);
       this.isInitialReady.set(true);
-
-      if (initialTarget < this.frameUrls.length) {
-        void this.lazyLoadRemaining(initialTarget);
-      }
+      this.requestFrameWindow(0);
     } catch {
       this.markFallbackReady();
     }
@@ -124,14 +83,43 @@ export class FrameSequenceService implements OnDestroy {
     return this.frames[0] ?? null;
   }
 
-  getSegmentForFrame(index: number): FrameSegment {
-    const segs = this.segments();
-    for (const seg of segs) {
-      if (index >= seg.startFrame && index <= seg.endFrame) {
-        return seg;
+  requestFrameWindow(center: number): void {
+    if (!this.isInitialReady() || !this.frameUrls.length || this.destroyed) return;
+
+    const clampedCenter = Math.max(0, Math.min(this.frameUrls.length - 1, Math.round(center)));
+    const direction = clampedCenter >= this.lastRequestedCenter ? 1 : -1;
+    this.lastRequestedCenter = clampedCenter;
+    this.currentWindowStart = Math.max(0, clampedCenter - this.frameWindowRadius);
+    this.currentWindowEnd = Math.min(
+      this.frameUrls.length - 1,
+      clampedCenter + this.frameWindowRadius,
+    );
+
+    for (let index = 0; index < this.frames.length; index++) {
+      if (index < this.currentWindowStart || index > this.currentWindowEnd) {
+        this.frames[index] = null;
       }
     }
-    return segs[0] ?? DEFAULT_SEGMENTS[0];
+
+    this.pendingFrames = [];
+    for (let distance = 0; distance <= this.frameWindowRadius; distance++) {
+      const candidates =
+        distance === 0
+          ? [clampedCenter]
+          : [clampedCenter + distance * direction, clampedCenter - distance * direction];
+      for (const index of candidates) {
+        if (
+          index >= this.currentWindowStart &&
+          index <= this.currentWindowEnd &&
+          !this.frames[index] &&
+          !this.loadingFrames.has(index)
+        ) {
+          this.pendingFrames.push(index);
+        }
+      }
+    }
+
+    this.pumpFrameQueue();
   }
 
   private markFallbackReady(): void {
@@ -179,19 +167,29 @@ export class FrameSequenceService implements OnDestroy {
     });
   }
 
-  private async lazyLoadRemaining(startIndex: number): Promise<void> {
-    if (this.backgroundQueueRunning || this.destroyed) return;
-    this.backgroundQueueRunning = true;
+  private pumpFrameQueue(): void {
+    while (
+      !this.destroyed &&
+      this.loadingFrames.size < this.maxConcurrentLoads &&
+      this.pendingFrames.length
+    ) {
+      const index = this.pendingFrames.shift();
+      if (
+        index === undefined ||
+        this.frames[index] ||
+        this.loadingFrames.has(index) ||
+        index < this.currentWindowStart ||
+        index > this.currentWindowEnd
+      ) {
+        continue;
+      }
 
-    const batchSize = 12;
-    for (let i = startIndex; i < this.frameUrls.length; i += batchSize) {
-      if (this.destroyed) break;
-      const end = Math.min(i + batchSize, this.frameUrls.length);
-      await this.preloadBatch(i, end);
-      await new Promise<void>((r) => setTimeout(r, 16));
+      this.loadingFrames.add(index);
+      void this.loadSingleFrame(index).finally(() => {
+        this.loadingFrames.delete(index);
+        this.pumpFrameQueue();
+      });
     }
-
-    this.backgroundQueueRunning = false;
   }
 
   private loadSingleFrame(index: number): Promise<void> {
@@ -205,8 +203,13 @@ export class FrameSequenceService implements OnDestroy {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        if (!this.destroyed) {
+        if (
+          !this.destroyed &&
+          (this.currentWindowEnd < 0 ||
+            (index >= this.currentWindowStart && index <= this.currentWindowEnd))
+        ) {
           this.frames[index] = img;
+          this.frameRevision.update((revision) => revision + 1);
         }
         resolve();
       };
@@ -219,6 +222,8 @@ export class FrameSequenceService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.pendingFrames = [];
+    this.loadingFrames.clear();
     this.frames = [];
     this.frameUrls = [];
   }

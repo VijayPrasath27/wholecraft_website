@@ -1,0 +1,26 @@
+<app-preloader />
+<app-scroll-stage-3d />
+
+<div id="top" class="min-h-screen flex flex-col relative z-10">
+  <app-site-header />
+
+  <main class="flex-1">
+    <app-hero-section />
+    <app-projects-section
+      [openingProjectId]="openingProjectId()"
+      (openProject)="openProjectDetail($event.study, $event.event)"
+    />
+    <app-tools-section />
+    <app-services-section />
+    <app-process-section />
+    <app-contact-section />
+  </main>
+
+  <app-site-footer />
+</div>
+
+<app-project-detail-modal
+  [project]="selectedProject()"
+  [sourceRect]="selectedSourceRect()"
+  (closeModal)="closeProjectDetail()"
+/>

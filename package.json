@@ -21,23 +21,29 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
-    "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
+    "d3-geo": "^3.1.2",
     "gsap": "3.12.7",
     "lenis": "1.2.3",
-    "three": "0.174.0"
+    "rxjs": "~7.8.0",
+    "simple-icons": "^16.41.0",
+    "three": "0.174.0",
+    "topojson-client": "^3.1.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.2.6",
     "@angular/cli": "^22.2.6",
     "@angular/compiler-cli": "^22.2.0",
+    "@types/d3-geo": "^3.1.1",
     "@types/three": "0.174.0",
+    "@types/topojson-client": "^3.1.5",
     "autoprefixer": "10.4.20",
     "jsdom": "^30.0.0",
     "postcss": "8.4.49",
     "prettier": "^3.8.1",
     "tailwindcss": "3.4.17",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "world-atlas": "^2.0.2"
   }
 }

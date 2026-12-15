@@ -8,7 +8,6 @@ import {
   ViewChild,
   effect,
   inject,
-  signal,
 } from '@angular/core';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -101,16 +100,6 @@ const FRAGMENT_SHADER = `
       ></div>
     </div>
 
-    <!-- Minimal 3-Clip Chapter Indicator -->
-    <div
-      class="fixed bottom-5 right-5 z-30 hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-nav pointer-events-none"
-      aria-hidden="true"
-    >
-      <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-      <span class="font-label text-label-sm uppercase tracking-widest text-secondary">
-        {{ activeSegmentLabel() }}
-      </span>
-    </div>
   `,
 })
 export class ScrollStage3dComponent implements AfterViewInit, OnDestroy {
@@ -119,8 +108,6 @@ export class ScrollStage3dComponent implements AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly frameService = inject(FrameSequenceService);
   private readonly smoothScroll = inject(SmoothScrollService);
-
-  readonly activeSegmentLabel = signal<string>('01 / CODING');
 
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
@@ -147,9 +134,11 @@ export class ScrollStage3dComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       const ready = this.frameService.isInitialReady();
       const hasFrames = this.frameService.hasFrames();
+      this.frameService.frameRevision();
       if (ready && this.material) {
         this.material.uniforms['uHasTexture'].value = hasFrames ? 1.0 : 0.0;
         if (hasFrames) {
+          this.frameService.requestFrameWindow(Math.round(this.scrubState.frameIndex));
           this.applyFrameTexture(Math.round(this.scrubState.frameIndex), true);
         }
       }
@@ -236,27 +225,17 @@ export class ScrollStage3dComponent implements AfterViewInit, OnDestroy {
         if (total > 0) {
           const targetFrame = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
           this.scrubState.frameIndex = targetFrame;
+          this.frameService.requestFrameWindow(targetFrame);
           this.applyFrameTexture(targetFrame);
-
-          const seg = this.frameService.getSegmentForFrame(targetFrame);
-          if (seg.label !== this.activeSegmentLabel()) {
-            this.ngZone.run(() => this.activeSegmentLabel.set(seg.label));
-          }
-        } else {
-          const chapter =
-            progress < 0.33 ? '01 / CODING' : progress < 0.66 ? '02 / SILICON' : '03 / CONVERGENCE';
-          if (chapter !== this.activeSegmentLabel()) {
-            this.ngZone.run(() => this.activeSegmentLabel.set(chapter));
-          }
         }
       },
     });
   }
 
   private applyFrameTexture(frameIndex: number, force = false): void {
-    if (!force && frameIndex === this.lastRenderedFrame) return;
     const img = this.frameService.getFrame(frameIndex);
     if (!img || !this.frameTexture || !this.material) return;
+    if (!force && frameIndex === this.lastRenderedFrame && this.frameTexture.image === img) return;
 
     this.lastRenderedFrame = frameIndex;
     this.frameTexture.image = img;

@@ -66,7 +66,7 @@ export interface SourceRect {
               class="p-2 rounded-full bg-surface-container-low hairline-border text-secondary hover:text-on-surface hover:border-primary/40 transition-colors shrink-0"
               aria-label="Close project details"
             >
-              <span class="material-symbols-outlined text-[20px]">close</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
 
@@ -112,7 +112,7 @@ export interface SourceRect {
             </p>
           </div>
 
-          <!-- 3. Key Highlights & Tech Stack -->
+          <!-- 3. Highlights and project focus -->
           <div class="modal-tissue-section grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="rounded-lg bg-surface-container-low hairline-border p-4 space-y-3">
               <h4 class="font-label text-label-sm uppercase tracking-widest text-primary">
@@ -121,7 +121,7 @@ export interface SourceRect {
               <ul class="space-y-2">
                 @for (highlight of item.highlights; track highlight) {
                   <li class="flex items-start gap-2.5 text-body-sm text-on-surface">
-                    <span class="material-symbols-outlined text-primary text-[16px] mt-0.5">
+                    <span aria-hidden="true" class="material-symbols-outlined text-primary text-[16px] mt-0.5">
                       check_circle
                     </span>
                     <span>{{ highlight }}</span>
@@ -132,34 +132,32 @@ export interface SourceRect {
 
             <div class="rounded-lg bg-surface-container-low hairline-border p-4 space-y-3">
               <h4 class="font-label text-label-sm uppercase tracking-widest text-primary">
-                TECH STACK
+                PROJECT FOCUS
               </h4>
               <div class="flex flex-wrap gap-2">
-                @for (tech of item.metrics; track tech) {
+                @for (detail of item.details; track detail) {
                   <span
                     class="px-3 py-1.5 rounded-md bg-surface-container-high hairline-border font-label text-label-sm text-secondary"
                   >
-                    {{ tech }}
+                    {{ detail }}
                   </span>
                 }
               </div>
             </div>
           </div>
 
-          <!-- 4. Demo Showcase Notice & Preview Link -->
+          <!-- 4. Demo notice and preview link -->
           <div
             class="modal-tissue-section rounded-lg p-5 space-y-4 bg-[#14171D]"
             style="border: 1px solid rgba(212, 175, 55, 0.35)"
           >
             <div class="flex items-start gap-3">
-              <span class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0">
+              <span aria-hidden="true" class="material-symbols-outlined text-primary text-[20px] mt-0.5 shrink-0">
                 info
               </span>
               <p class="text-body-sm text-on-surface-variant leading-relaxed">
-                <strong class="text-primary font-semibold">Demo Showcase Notice:</strong>
-                This project is currently presented for demonstration purposes only and is not yet
-                completely live in full production. You can explore the interface preview via the
-                link below and share your feedback in the comments.
+                <strong class="text-primary font-semibold">Demo project:</strong>
+                This preview shows the interface only. It is not a live production service.
               </p>
             </div>
 
@@ -173,7 +171,7 @@ export interface SourceRect {
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 text-label-md font-semibold hover:brightness-110 transition-all duration-state-change"
               >
-                <span>Open Demo Preview &#8599;</span>
+                <span>View demo &#8599;</span>
               </a>
             </div>
           </div>

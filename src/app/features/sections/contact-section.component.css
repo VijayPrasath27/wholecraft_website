@@ -1,0 +1,52 @@
+.contact-section::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 48% 88% at 50% 8%, rgba(184, 132, 22, 0.24), transparent 78%),
+    linear-gradient(rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.045) 1px, transparent 1px);
+  background-size:
+    auto,
+    76px 56px,
+    76px 56px;
+  content: '';
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.58) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.58) 88%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.contact-section::after {
+  position: absolute;
+  top: 16.5rem;
+  left: max(8%, calc((100% - 48rem) / 2));
+  width: 5px;
+  height: 5px;
+  background: rgba(148, 163, 184, 0.24);
+  content: '';
+  pointer-events: none;
+}
+
+.contact-section__heading {
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .contact-section::before {
+    background-size:
+      auto,
+      58px 48px,
+      58px 48px;
+  }
+}

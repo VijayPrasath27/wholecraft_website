@@ -1,0 +1,11 @@
+<canvas
+  #display
+  class="block max-w-full text-primary"
+  role="img"
+  [attr.aria-label]="text"
+  (pointermove)="onPointerMove()"
+  (pointerleave)="onPointerLeave()"
+  (pointercancel)="onPointerLeave()"
+  (click)="onClick()"
+></canvas>
+<span class="sr-only">{{ text }}</span>
