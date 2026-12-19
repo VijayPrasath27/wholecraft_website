@@ -7,6 +7,7 @@ import { SmoothScrollService } from '../../core/services/smooth-scroll.service';
   standalone: true,
   imports: [RouterLink],
   templateUrl: './site-footer.component.html',
+  styleUrl: './site-footer.component.css',
   host: { class: 'block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
