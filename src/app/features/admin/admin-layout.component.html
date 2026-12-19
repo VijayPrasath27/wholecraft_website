@@ -1,0 +1,88 @@
+<div class="admin-frame" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile-nav-open]="mobileNavOpen()">
+  @if (mobileNavOpen()) {
+    <button class="mobile-scrim" type="button" aria-label="Close navigation" (click)="closeMobileNav()"></button>
+  }
+
+  <aside class="admin-sidebar" aria-label="Admin navigation">
+    <a class="brand-lockup" routerLink="/admin/dashboard" aria-label="Wholecraft admin dashboard">
+      <span class="brand-mark">W</span>
+      <span class="brand-name">wholecraft<span>ADMIN</span></span>
+    </a>
+
+    <div class="workspace-switcher">
+      <span class="workspace-icon">W</span>
+      <span class="workspace-copy"><strong>Wholecraft</strong><small>Workspace</small></span>
+      <span class="material-symbols-outlined switcher-icon">unfold_more</span>
+    </div>
+
+    @for (group of ['Workspace', 'Organize', 'Manage']; track group) {
+      <nav class="nav-group" [attr.aria-label]="group">
+        <p class="nav-group-label">{{ group }}</p>
+        @for (item of navItems; track item.path) {
+          @if (item.group === group) {
+            <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              [attr.title]="sidebarCollapsed() ? item.label : null">
+              <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+              <span class="nav-label">{{ item.label }}</span>
+              @if (item.label === 'Contact messages') { <span class="nav-count">2</span> }
+            </a>
+          }
+        }
+      </nav>
+    }
+
+    <div class="sidebar-bottom">
+      <div class="connection-note">
+        <span class="connection-dot"></span>
+        <span><strong>Supabase connected</strong><small>Admin session active</small></span>
+      </div>
+      <button class="nav-link logout-link" type="button" title="Log out" (click)="logout()">
+        <span class="material-symbols-outlined nav-icon">logout</span>
+        <span class="nav-label">Log out</span>
+      </button>
+      <div class="sidebar-version">WHOLECRAFT ADMIN <span>PHASE 01</span></div>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="icon-button sidebar-toggle" type="button" aria-label="Toggle sidebar" (click)="toggleSidebar()">
+          <span class="material-symbols-outlined">left_panel_open</span>
+        </button>
+        <button class="icon-button mobile-menu-toggle" type="button" aria-label="Open navigation"
+          (click)="mobileNavOpen.set(true)">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong>{{ currentTitle() }}</strong></div>
+      </div>
+
+      <div class="topbar-end">
+        <span class="topbar-preview"><span class="connection-dot"></span> Live + preview</span>
+        <button class="icon-button notification-button" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span><i></i>
+        </button>
+        <div class="profile-wrap">
+          <button class="profile-button" type="button" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.update((open) => !open)">
+            <span class="avatar">{{ adminUser()?.display_name?.slice(0, 2) || 'WC' }}</span><span class="profile-copy"><strong>{{ adminUser()?.display_name || 'Workspace admin' }}</strong><small>Administrator</small></span>
+            <span class="material-symbols-outlined profile-chevron">expand_more</span>
+          </button>
+          @if (profileOpen()) {
+            <div class="profile-menu">
+              <span class="profile-menu-name">{{ adminUser()?.display_name || 'Workspace admin' }}</span>
+              <span class="profile-menu-email">Authenticated administrator</span>
+              <a routerLink="/admin/settings" (click)="profileOpen.set(false)"><span class="material-symbols-outlined">settings</span> Website settings</a>
+              <button type="button" (click)="profileOpen.set(false); logout()"><span class="material-symbols-outlined">logout</span> Log out</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+    <footer class="admin-footer"><span>WHOLECRAFT ADMIN</span><span>BLOG DATA LIVE · OTHER MODULES PREVIEW</span></footer>
+    @if (logoutError()) { <div class="logout-error" role="alert">{{ logoutError() }}</div> }
+  </div>
+</div>

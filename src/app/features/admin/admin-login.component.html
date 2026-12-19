@@ -1,0 +1,48 @@
+<main class="login-page">
+  <div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div>
+  <a class="login-brand" routerLink="/" aria-label="Wholecraft home">
+    <span class="brand-mark">W</span><span>wholecraft<span class="brand-dot">.</span></span>
+  </a>
+  <section class="login-card">
+    <div class="login-kicker"><span class="kicker-line"></span> STUDIO WORKSPACE</div>
+    <h1>Welcome back.</h1>
+    <p class="login-intro">Sign in to manage your Wholecraft website.</p>
+    <div class="login-preview"><span class="material-symbols-outlined">info</span><span>Sign in with your Supabase admin account · No public registration</span></div>
+
+    <form #loginForm="ngForm" (ngSubmit)="submitLogin(loginForm)" novalidate>
+      <label for="admin-email">Email address</label>
+      <div class="input-wrap">
+        <span class="material-symbols-outlined">mail</span>
+        <input id="admin-email" name="email" type="email" placeholder="you@wholecraft.in" autocomplete="username"
+          required email ngModel #email="ngModel">
+      </div>
+      @if (email.invalid && (email.dirty || email.touched || submitAttempted())) {
+        <p class="field-error">{{ email.errors?.['required'] ? 'Enter your email address.' : 'Enter a valid email address.' }}</p>
+      }
+
+      <div class="password-label"><label for="admin-password">Password</label><a href="#help" (click)="$event.preventDefault()">Need help?</a></div>
+      <div class="input-wrap">
+        <span class="material-symbols-outlined">lock</span>
+        <input id="admin-password" name="password" [type]="passwordVisible() ? 'text' : 'password'"
+          placeholder="Enter your password" autocomplete="current-password" required minlength="8" ngModel #password="ngModel">
+        <button class="password-toggle" type="button" [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+          (click)="passwordVisible.update((visible) => !visible)">
+          <span class="material-symbols-outlined">{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</span>
+        </button>
+      </div>
+      @if (password.invalid && (password.dirty || password.touched || submitAttempted())) {
+        <p class="field-error">{{ password.errors?.['required'] ? 'Enter your password.' : 'Password must be at least 8 characters.' }}</p>
+      }
+
+      <label class="remember-row"><input type="checkbox" name="remember" ngModel><span class="custom-check"></span><span>Remember me</span></label>
+      @if (loginMessage()) { <p class="login-message" role="status">{{ loginMessage() }}</p> }
+      <button class="login-button" type="submit" [disabled]="loading()">
+        <span>{{ loading() ? 'Signing in...' : 'Sign in' }}</span><span class="material-symbols-outlined">{{ loading() ? 'progress_activity' : 'arrow_forward' }}</span>
+      </button>
+    </form>
+
+    <div class="login-divider"><span></span>SECURE ADMIN ACCESS<span></span></div>
+    <p class="login-security"><span class="material-symbols-outlined">verified_user</span> Access will be protected by Supabase Auth and database policies.</p>
+  </section>
+  <footer class="login-footer"><span>© 2025 WHOLECRAFT</span><span>DESIGNED WITH INTENTION</span></footer>
+</main>

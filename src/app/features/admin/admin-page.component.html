@@ -1,0 +1,205 @@
+<div class="page-heading" [class.dashboard-heading]="pageKey() === 'dashboard'">
+  <div>
+    <p class="page-eyebrow"><span class="eyebrow-dot"></span> WHOLECRAFT / {{ pageKey() }}</p>
+    <h1>{{ pageInfo().title }}</h1>
+    <p class="page-description">{{ pageInfo().description }}</p>
+  </div>
+  @if (pageInfo().action) {
+    <button class="primary-button" type="button" (click)="openEditor()">
+      <span class="material-symbols-outlined">{{ pageKey() === 'media' ? 'upload' : 'add' }}</span>{{ pageInfo().action }}
+    </button>
+  }
+</div>
+
+@if (pageKey() === 'dashboard') {
+  <div class="data-connection-banner dashboard-data-banner" [class.connection-error]="dataError()">
+    <span class="material-symbols-outlined">{{ dataError() ? 'error' : dataLoading() ? 'sync' : 'cloud_done' }}</span>
+    <div>
+      <strong>{{ dataError() ? 'Blog data unavailable' : dataLoading() ? 'Loading dashboard data' : 'Dashboard connected' }}</strong>
+      <span>{{ dataError() ? dataError() : 'Blog counts and recent posts are live from Supabase; project, message, and media figures are labeled preview samples.' }}</span>
+    </div>
+    @if (dataError()) { <button type="button" (click)="refreshData()">Retry</button> }
+  </div>
+} @else if (pageKey() === 'blogs' || pageKey() === 'categories' || pageKey() === 'tags') {
+  <div class="data-connection-banner" [class.connection-error]="dataError()">
+    <span class="material-symbols-outlined">{{ dataError() ? 'error' : dataLoading() ? 'sync' : 'cloud_done' }}</span>
+    <div>
+      <strong>{{ dataError() ? 'Supabase request failed' : dataLoading() ? 'Loading blog data' : 'Connected to Supabase' }}</strong>
+      <span>{{ dataError() || (pageKey() === 'blogs' ? 'Posts and categories are loaded from your database.' : 'Changes are saved to your blog database.') }}</span>
+    </div>
+    @if (dataError()) { <button type="button" (click)="refreshData()">Retry</button> }
+  </div>
+} @else {
+  <div class="preview-banner">
+    <span class="material-symbols-outlined">science</span>
+    <div><strong>Preview data</strong><span>Everything on this screen is sample content for the UI preview — it is not live website data.</span></div>
+    <span class="preview-label">NOT CONNECTED</span>
+  </div>
+}
+
+@switch (pageKey()) {
+  @case ('dashboard') {
+    <section class="stat-grid" aria-label="Website statistics">
+      @for (stat of dashboardStats(); track stat.label) {
+        <article class="stat-card" [attr.data-tone]="stat.tone">
+          <div class="stat-top"><span class="stat-label">{{ stat.label }}</span><span class="stat-icon" [class]="stat.tone"><span class="material-symbols-outlined">{{ stat.icon }}</span></span></div>
+          <div class="stat-value">{{ stat.value }}</div>
+          <div class="stat-foot"><span>{{ stat.change }}</span><span class="sample-tag" [class.live-tag]="stat.live">{{ stat.live ? 'LIVE' : 'SAMPLE' }}</span></div>
+        </article>
+      }
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel recent-panel">
+        <div class="panel-heading"><div><p class="panel-kicker">YOUR WORK</p><h2>Recent projects</h2></div><a routerLink="/admin/projects" class="text-link">View all <span class="material-symbols-outlined">arrow_forward</span></a></div>
+        <div class="recent-list">
+          @for (project of projects.slice(0, 3); track project.title) {
+            <div class="recent-row"><img [src]="project.image" [alt]="project.title"><div class="recent-copy"><strong>{{ project.title }}</strong><span>{{ project.category }}</span></div><span class="status-pill" [class.published]="project.status === 'Published'">{{ project.status }}</span></div>
+          }
+        </div>
+      </section>
+      <section class="panel recent-panel recent-posts-panel">
+        <div class="panel-heading"><div><p class="panel-kicker">LATEST WRITING</p><h2>Recent blog posts</h2></div><a routerLink="/admin/blogs" class="text-link">View all <span class="material-symbols-outlined">arrow_forward</span></a></div>
+        <div class="recent-list">
+          @if (dataLoading()) { <div class="dashboard-inline-state"><span class="blog-spinner"></span>Loading posts from Supabase…</div> }
+          @else if (dataError()) { <div class="dashboard-inline-state dashboard-inline-error" role="alert"><span>{{ dataError() }}</span><button type="button" (click)="refreshData()">Retry</button></div> }
+          @else { @for (post of posts().slice(0, 3); track post.id) {
+            <div class="recent-row">@if (post.image) { <img [src]="post.image" [alt]="post.title"> } @else { <span class="post-image-placeholder"><span class="material-symbols-outlined">article</span></span> }<div class="recent-copy"><strong>{{ post.title }}</strong><span>{{ post.category }} · {{ post.updated }}</span></div><span class="status-pill" [class.published]="post.status === 'Published'">{{ post.status }}</span></div>
+          } @empty { <div class="dashboard-inline-state">No blog posts yet. Create your first post to see it here.</div> } }
+        </div>
+      </section>
+      <section class="panel message-panel">
+        <div class="panel-heading"><div><p class="panel-kicker">INBOX</p><h2>Recent messages</h2></div><a routerLink="/admin/messages" class="text-link">Open inbox <span class="material-symbols-outlined">arrow_forward</span></a></div>
+        @for (message of messages.slice(0, 2); track message.email) {
+          <div class="message-row"><span class="message-avatar">{{ message.name.slice(0, 1) }}</span><div class="message-copy"><strong>{{ message.name }}</strong><span>{{ message.subject }}</span></div><time>{{ message.time }}</time></div>
+        }
+      </section>
+      <section class="panel quick-actions">
+        <div class="panel-heading"><div><p class="panel-kicker">SHORTCUTS</p><h2>Quick actions</h2></div></div>
+        <div class="quick-grid">
+          <a routerLink="/admin/projects"><span class="material-symbols-outlined">add_box</span><span><strong>Add a project</strong><small>Showcase a new project</small></span><span class="material-symbols-outlined quick-arrow">arrow_outward</span></a>
+          <a routerLink="/admin/blogs"><span class="material-symbols-outlined">edit_note</span><span><strong>Write a post</strong><small>Share an idea or update</small></span><span class="material-symbols-outlined quick-arrow">arrow_outward</span></a>
+          <a routerLink="/admin/media"><span class="material-symbols-outlined">add_photo_alternate</span><span><strong>Upload media</strong><small>Organize your assets</small></span><span class="material-symbols-outlined quick-arrow">arrow_outward</span></a>
+          <a routerLink="/admin/settings"><span class="material-symbols-outlined">tune</span><span><strong>Website settings</strong><small>Update site details</small></span><span class="material-symbols-outlined quick-arrow">arrow_outward</span></a>
+        </div>
+      </section>
+      <section class="panel activity-panel">
+        <div class="panel-heading"><div><p class="panel-kicker">STUDIO LOG</p><h2>Recent activity</h2></div><span class="activity-preview">SAMPLE ACTIVITY</span></div>
+        <div class="activity-list">
+          <div class="activity-item"><span class="activity-icon gold"><span class="material-symbols-outlined">publish</span></span><div><strong>Project published</strong><span>Corezan Technology was published</span></div><time>2h ago</time></div>
+          <div class="activity-item"><span class="activity-icon blue"><span class="material-symbols-outlined">edit_document</span></span><div><strong>Blog post updated</strong><span>Designing digital experiences</span></div><time>Yesterday</time></div>
+          <div class="activity-item"><span class="activity-icon orange"><span class="material-symbols-outlined">mark_email_unread</span></span><div><strong>New message received</strong><span>From Aarav Sharma</span></div><time>Yesterday</time></div>
+        </div>
+      </section>
+    </div>
+  }
+
+  @case ('projects') {
+    <section class="panel data-panel">
+      <div class="toolbar"><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search projects..." [value]="searchQuery()" (input)="onSearch($event)"></div>
+        <div class="toolbar-end"><select aria-label="Filter projects by status" (change)="onStatusChange($event)"><option>All statuses</option><option>Published</option><option>Draft</option></select><button class="icon-button table-view-button" aria-label="List view"><span class="material-symbols-outlined">view_list</span></button></div>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>PROJECT</th><th>STATUS</th><th>FEATURED</th><th>LAST UPDATED</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+        @for (project of filteredProjects(); track project.title) {
+          <tr><td><div class="table-title"><img [src]="project.image" [alt]="project.title"><div><strong>{{ project.title }}</strong><span>{{ project.category }}</span></div></div></td><td><span class="status-pill" [class.published]="project.status === 'Published'">{{ project.status }}</span></td><td><span class="feature-state" [class.is-featured]="project.featured"><span class="material-symbols-outlined">{{ project.featured ? 'star' : 'star_outline' }}</span>{{ project.featured ? 'Featured' : 'No' }}</span></td><td class="muted-cell">{{ project.updated }}</td><td><div class="row-actions"><button title="Edit project" (click)="announcePreviewAction('Edit project')"><span class="material-symbols-outlined">edit</span></button><button title="More project actions" (click)="announcePreviewAction('Project actions')"><span class="material-symbols-outlined">more_horiz</span></button></div></td></tr>
+        } @empty { <tr><td class="empty-state" colspan="5">No projects match your search.</td></tr> }
+      </tbody></table></div>
+      <div class="table-footer"><span>Showing {{ filteredProjects().length }} sample projects</span><span class="pagination"><button disabled aria-label="Previous page"><span class="material-symbols-outlined">chevron_left</span></button><strong>1</strong><button disabled aria-label="Next page"><span class="material-symbols-outlined">chevron_right</span></button></span></div>
+    </section>
+  }
+
+  @case ('blogs') {
+    <section class="panel data-panel">
+      <div class="toolbar"><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search blog posts..." [value]="searchQuery()" (input)="onSearch($event)"></div>
+        <div class="toolbar-end"><select aria-label="Filter posts by status" (change)="onStatusChange($event)"><option>All statuses</option><option>Published</option><option>Draft</option></select><select aria-label="Filter posts by category" (change)="onCategoryChange($event)"><option value="All categories">All categories</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></div>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>POST</th><th>CATEGORY</th><th>STATUS</th><th>LAST UPDATED</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+        @for (post of filteredPosts(); track post.id) {
+          <tr><td><div class="table-title">@if (post.image) { <img [src]="post.image" [alt]="post.title"> } @else { <span class="post-image-placeholder"><span class="material-symbols-outlined">article</span></span> }<div><strong>{{ post.title }}</strong><span>/blog/{{ post.slug }}</span></div></div></td><td class="muted-cell">{{ post.category }}</td><td><span class="status-pill" [class.published]="post.status === 'Published'">{{ post.status }}</span></td><td class="muted-cell">{{ post.updated }}</td><td><div class="row-actions"><button [title]="post.status === 'Published' ? 'Unpublish post' : 'Publish post'" (click)="setPostStatus(post)"><span class="material-symbols-outlined">{{ post.status === 'Published' ? 'unpublished' : 'publish' }}</span></button><button title="Edit post" (click)="editBlog(post.slug)"><span class="material-symbols-outlined">edit</span></button><button title="Delete post" (click)="deletePost(post)"><span class="material-symbols-outlined">delete</span></button></div></td></tr>
+        } @empty { <tr><td class="empty-state" colspan="5">{{ dataLoading() ? 'Loading posts...' : 'No blog posts yet. Create your first post to get started.' }}</td></tr> }
+      </tbody></table></div>
+      <div class="table-footer"><span>{{ filteredPosts().length }} posts from Supabase</span><span class="pagination"><button disabled aria-label="Previous page"><span class="material-symbols-outlined">chevron_left</span></button><strong>1</strong><button disabled aria-label="Next page"><span class="material-symbols-outlined">chevron_right</span></button></span></div>
+    </section>
+  }
+
+  @case ('categories') {
+    <section class="panel data-panel compact-panel"><div class="list-toolbar"><div><h2>All categories</h2><p>{{ categories().length }} database categories</p></div><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search categories..." [value]="searchQuery()" (input)="onSearch($event)"></div></div>
+      <div class="simple-list">@for (category of categories(); track category.id) { @if (!searchQuery() || category.name.toLowerCase().includes(searchQuery().toLowerCase())) {
+        <div class="simple-row"><span class="list-icon"><span class="material-symbols-outlined">folder_open</span></span><div class="simple-copy"><strong>{{ category.name }}</strong><span>{{ category.slug }}</span></div><button class="subtle-action" (click)="editTaxonomy(category.id, category.name, category.slug)" aria-label="Edit {{ category.name }}"><span class="material-symbols-outlined">edit</span></button><button class="subtle-action danger-action" (click)="deleteTaxonomy('category', category.id, category.name)" aria-label="Delete {{ category.name }}"><span class="material-symbols-outlined">delete</span></button>
+        </div>
+      } } @empty { <p class="empty-state">{{ dataLoading() ? 'Loading categories...' : 'No categories yet. Add one to organize your posts.' }}</p> }</div>
+    </section>
+  }
+
+  @case ('tags') {
+    <section class="panel data-panel compact-panel"><div class="list-toolbar"><div><h2>All tags</h2><p>{{ tags().length }} database tags</p></div><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search tags..." [value]="searchQuery()" (input)="onSearch($event)"></div></div>
+      <div class="tag-grid">@for (tag of tags(); track tag.id) { @if (!searchQuery() || tag.name.toLowerCase().includes(searchQuery().toLowerCase())) {
+        <article class="tag-card"><div class="tag-heading"><span class="tag-symbol"><span class="material-symbols-outlined">sell</span></span><div class="row-actions"><button title="Edit tag" (click)="editTaxonomy(tag.id, tag.name, tag.slug)"><span class="material-symbols-outlined">edit</span></button><button title="Delete tag" (click)="deleteTaxonomy('tag', tag.id, tag.name)"><span class="material-symbols-outlined">delete</span></button></div></div><strong>{{ tag.name }}</strong><span class="tag-slug">{{ tag.slug }}</span><span class="tag-post-count">Stored in Supabase</span></article>
+      } }</div>
+    </section>
+  }
+
+  @case ('messages') {
+    <section class="panel inbox-panel">
+      <div class="inbox-toolbar"><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search messages..." [value]="searchQuery()" (input)="onSearch($event)"></div><div class="filter-tabs">@for (filter of ['All messages', 'Unread', 'Read']; track filter) { <button [class.selected]="messageFilter() === filter" (click)="messageFilter.set(filter)">{{ filter }} @if (filter === 'Unread') { <span>2</span> }</button> }</div></div>
+      <div class="inbox-content"><div class="inbox-list">
+        @for (message of filteredMessages(); track message.email) {
+          <button class="inbox-item" [class.selected]="selectedMessage() === message.index" [class.unread]="message.unread" (click)="selectedMessage.set(message.index)">
+            <span class="message-avatar">{{ message.name.slice(0, 1) }}</span><span class="inbox-item-copy"><strong>{{ message.name }}</strong><span>{{ message.subject }}</span><small>{{ message.message }}</small></span><time>{{ message.time }}</time>
+          </button>
+        } @empty { <div class="empty-state">No messages match your search.</div> }
+      </div>
+      @if (selectedMessage() !== null && messages[selectedMessage()!]; as message) {
+        <article class="message-detail"><div class="detail-top"><span class="status-pill unread-pill">New message</span><div class="row-actions"><button title="Mark as read" (click)="announcePreviewAction('Mark as read')"><span class="material-symbols-outlined">mark_email_read</span></button><button title="Mark as resolved" (click)="announcePreviewAction('Resolve message')"><span class="material-symbols-outlined">task_alt</span></button><button title="Delete message" (click)="announcePreviewAction('Delete message')"><span class="material-symbols-outlined">delete</span></button></div></div>
+          <h2>{{ message.subject }}</h2><div class="sender-details"><span class="message-avatar">{{ message.name.slice(0, 1) }}</span><span><strong>{{ message.name }}</strong><a [href]="'mailto:' + message.email">{{ message.email }}</a></span><time>{{ message.time }}</time></div>
+          <p class="message-body">{{ message.message }}</p><a class="reply-button" [href]="'mailto:' + message.email"><span class="material-symbols-outlined">reply</span> Reply by email</a>
+        </article>
+      } @else { <div class="message-detail detail-empty"><span class="material-symbols-outlined">mark_email_unread</span><p>Select a message to read it</p></div> }
+      </div>
+      <div class="inbox-pagination"><span>Showing {{ filteredMessages().length }} sample messages</span><span>Page 1 of 1</span></div>
+    </section>
+  }
+
+  @case ('media') {
+    <section class="media-toolbar"><div class="search-wrap"><span class="material-symbols-outlined">search</span><input type="search" placeholder="Search media..." [value]="searchQuery()" (input)="onSearch($event)"></div><span class="media-count">{{ filteredMedia().length }} sample files</span><button class="secondary-button" (click)="announcePreviewAction('Copy media URL')"><span class="material-symbols-outlined">content_copy</span> Copy URL</button></section>
+    <section class="media-grid">@for (project of filteredMedia(); track project.title; let i = $index) {
+      <article class="media-card"><div class="media-image"><img [src]="project.image" [alt]="project.title"><span class="media-format">JPG</span><button class="media-more" aria-label="Media options" (click)="announcePreviewAction('Media options')"><span class="material-symbols-outlined">more_horiz</span></button></div><div class="media-meta"><strong>{{ project.title }}</strong><span>Project cover · {{ ['1.8 MB', '2.1 MB', '1.4 MB', '2.4 MB'][i] }}</span></div></article>
+    }</section>
+    <div class="upload-notice"><span class="material-symbols-outlined">cloud_upload</span><span>Uploads will be enabled once Supabase Storage is connected.</span></div>
+  }
+
+  @case ('settings') {
+    <form class="settings-form" (submit)="saveItem($event)">
+      <section class="panel settings-section"><div class="settings-section-head"><span class="settings-section-icon"><span class="material-symbols-outlined">language</span></span><div><h2>General information</h2><p>Your website’s name and contact details.</p></div></div>
+        <div class="settings-fields"><label>Website name<input value="Wholecraft" name="websiteName"></label><label>Contact email<input type="email" value="hello@wholecraft.in" name="email"></label><label>Phone number<input type="tel" placeholder="+91 00000 00000" name="phone"></label><label>Website URL<input type="url" value="https://wholecraftwebsite.vercel.app/" name="websiteUrl"></label></div>
+      </section>
+      <section class="panel settings-section"><div class="settings-section-head"><span class="settings-section-icon"><span class="material-symbols-outlined">share</span></span><div><h2>Social links</h2><p>Connect your social profiles to your website.</p></div></div>
+        <div class="settings-fields"><label>Instagram<input type="url" placeholder="https://instagram.com/..." name="instagram"></label><label>LinkedIn<input type="url" placeholder="https://linkedin.com/company/..." name="linkedin"></label><label>GitHub<input type="url" placeholder="https://github.com/..." name="github"></label></div>
+      </section>
+      <section class="panel settings-section"><div class="settings-section-head"><span class="settings-section-icon"><span class="material-symbols-outlined">search</span></span><div><h2>Search engine preview</h2><p>Default information used when a page has no custom SEO metadata.</p></div></div>
+        <div class="settings-fields"><label>Default SEO title<input value="Wholecraft | Web design and engineering" name="seoTitle"></label><label class="full-field">Default SEO description<textarea rows="3" name="seoDescription" placeholder="A short introduction to your website..."></textarea></label></div>
+      </section>
+      <div class="settings-submit"><span>Settings are sample values and will not be saved in preview mode.</span><button class="primary-button" type="submit"><span class="material-symbols-outlined">save</span> Save changes</button></div>
+    </form>
+  }
+}
+
+@if (editorOpen()) {
+  <div class="modal-backdrop" (click)="closeEditor()">
+    <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title" (click)="$event.stopPropagation()">
+      <div class="modal-heading"><div><p class="panel-kicker">{{ pageKey() === 'categories' || pageKey() === 'tags' ? 'SUPABASE DATABASE' : 'UI PREVIEW' }}</p><h2 id="editor-title">{{ pageKey() === 'projects' ? 'Add project' : pageKey() === 'blogs' ? 'Create blog post' : pageKey() === 'categories' ? (editorItemId() ? 'Edit category' : 'Add category') : 'Add tag' }}</h2></div><button class="icon-button" aria-label="Close dialog" (click)="closeEditor()"><span class="material-symbols-outlined">close</span></button></div>
+      <form (submit)="saveItem($event)">
+        <label>{{ pageKey() === 'projects' || pageKey() === 'blogs' ? 'Title' : pageKey() === 'categories' ? 'Category name' : 'Tag name' }}<input required placeholder="Enter a name..." name="title" [value]="editorName()" (input)="editorName.set($any($event.target).value)"></label>
+        <label>Slug<input required placeholder="url-friendly-name" name="slug" [value]="editorSlug()" (input)="editorSlug.set($any($event.target).value)"></label>
+        @if (pageKey() === 'projects' || pageKey() === 'blogs') {
+          <label>{{ pageKey() === 'projects' ? 'Description' : 'Excerpt' }}<textarea rows="3" placeholder="Write a short introduction..." name="description"></textarea></label>
+          @if (pageKey() === 'projects') { <div class="modal-two-col"><label>GitHub URL<input type="url" placeholder="https://github.com/..." name="githubUrl"></label><label>Live project URL<input type="url" placeholder="https://..." name="liveUrl"></label></div> }
+          @if (pageKey() === 'blogs') { <div class="modal-two-col"><label>Author<input placeholder="Author name" name="author"></label><label>Category<select name="category">@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></label></div> }
+        }
+        <div class="modal-actions"><button class="secondary-button" type="button" (click)="closeEditor()">Cancel</button><button class="primary-button" type="submit"><span class="material-symbols-outlined">save</span> {{ pageKey() === 'categories' || pageKey() === 'tags' ? 'Save to Supabase' : 'Save preview' }}</button></div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (toast()) { <div class="toast-message" role="status"><span class="material-symbols-outlined">info</span>{{ toast() }}</div> }

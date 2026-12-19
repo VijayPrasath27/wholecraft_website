@@ -1,0 +1,112 @@
+<div class="blog-editor">
+  <div class="editor-topline">
+    <a class="back-to-posts" routerLink="/admin/blogs"><span class="material-symbols-outlined">arrow_back</span> All blog posts</a>
+    <div class="editor-top-actions">
+      <span class="editor-preview-state"><span class="connection-dot"></span> Supabase · signed in</span>
+      <button class="editor-preview-button" type="button" [disabled]="loading()" (click)="previewOpen.set(true)"><span class="material-symbols-outlined">visibility</span> Preview</button>
+      <button class="editor-save-button" type="button" [disabled]="saving() || loading() || coverUploading() || !!editorError()" (click)="saveAs('Draft')"><span class="material-symbols-outlined">save</span> Save draft</button>
+      <button class="editor-publish-button" type="button" [disabled]="saving() || loading() || coverUploading() || !!editorError()" (click)="saveAs('Published')"><span class="material-symbols-outlined">publish</span> {{ saving() ? 'Saving...' : 'Publish post' }}</button>
+    </div>
+  </div>
+
+  <header class="editor-page-heading">
+    <div><p class="page-eyebrow"><span class="eyebrow-dot"></span> WHOLECRAFT / BLOG STUDIO</p><h1>{{ isEditing() ? 'Edit your story' : 'Create a new post' }}</h1><p>Write, shape, and prepare your next idea for readers.</p></div>
+    <span class="draft-indicator"><span class="material-symbols-outlined">{{ publishState() === 'Published' ? 'public' : 'edit_note' }}</span>{{ publishState() }}</span>
+  </header>
+
+  <div class="editor-preview-notice"><span class="material-symbols-outlined">{{ editorError() ? 'error' : 'cloud_done' }}</span><span><strong>{{ editorError() ? 'Editor data unavailable' : loading() ? 'Loading your blog data' : 'Connected to Supabase' }}</strong> — post details, Markdown content, categories, and tags are managed in your database. SEO fields are not present in the supplied schema.</span>@if (editorError()) { <button type="button" (click)="retryLoad()">Retry</button> }</div>
+
+  <div class="blog-editor-grid">
+    <form class="blog-writing-column" (submit)="$event.preventDefault(); saveAs('Draft')">
+      <section class="editor-card post-copy-card">
+        <label class="editor-field title-field"><span>Post title <i>Required</i></span><input name="postTitle" [ngModel]="title()" (ngModelChange)="updateTitle($event)" maxlength="120" placeholder="Give your story a clear, memorable title..." required></label>
+        <label class="editor-field"><span>URL slug</span><div class="slug-field"><span>wholecraft.in/blog/</span><input name="slug" [ngModel]="slug()" (ngModelChange)="updateSlug($event)" placeholder="your-post-slug"></div></label>
+        <label class="editor-field"><span>Excerpt <small>{{ excerpt().length }}/180</small></span><textarea name="excerpt" [ngModel]="excerpt()" (ngModelChange)="excerpt.set($event)" rows="3" maxlength="180" placeholder="A short introduction to encourage readers to continue..."></textarea></label>
+      </section>
+
+      <section class="editor-card content-card">
+        <div class="content-heading"><div><h2>Post content</h2><p>Write and format the main story.</p></div><span class="markdown-hint">MARKDOWN SUPPORTED</span></div>
+        <div class="format-toolbar" role="toolbar" aria-label="Text formatting">
+          <button type="button" title="Heading" aria-label="Insert heading" (click)="insertMarkdown('## ', '')"><span class="material-symbols-outlined">title</span></button>
+          <span class="toolbar-divider"></span>
+          <button type="button" title="Bold" aria-label="Bold" (click)="insertMarkdown('**', '**')"><span class="material-symbols-outlined">format_bold</span></button>
+          <button type="button" title="Italic" aria-label="Italic" (click)="insertMarkdown('*', '*')"><span class="material-symbols-outlined">format_italic</span></button>
+          <button type="button" title="Link" aria-label="Insert link" (click)="insertMarkdown('[', '](https://)')"><span class="material-symbols-outlined">link</span></button>
+          <span class="toolbar-divider"></span>
+          <button type="button" title="Bulleted list" aria-label="Bulleted list" (click)="insertMarkdown('\n- ', '')"><span class="material-symbols-outlined">format_list_bulleted</span></button>
+          <button type="button" title="Numbered list" aria-label="Numbered list" (click)="insertMarkdown('\n1. ', '')"><span class="material-symbols-outlined">format_list_numbered</span></button>
+          <button type="button" title="Quote" aria-label="Insert quote" (click)="insertMarkdown('\n> ', '')"><span class="material-symbols-outlined">format_quote</span></button>
+        </div>
+        <textarea #contentEditor class="post-content-input" name="postContent" [ngModel]="content()" (ngModelChange)="content.set($event)" placeholder="Start writing your story here...&#10;&#10;Use the formatting tools above or write with Markdown." aria-label="Blog post content"></textarea>
+        <div class="editor-footnote"><span><span class="material-symbols-outlined">edit_note</span> Your Markdown content is stored in BLOG_BLOCKS.</span><span>{{ wordCount() }} words</span></div>
+      </section>
+
+      <section class="editor-card seo-card">
+        <div class="content-heading"><div><h2>Search engine preview</h2><p>Help readers find this story.</p></div><span class="material-symbols-outlined seo-icon">travel_explore</span></div>
+        <label class="editor-field"><span>SEO title <small>{{ seoTitle().length }}/60</small></span><input name="seoTitle" [ngModel]="seoTitle()" (ngModelChange)="seoTitle.set($event)" maxlength="60" placeholder="Title shown in search results"></label>
+        <label class="editor-field"><span>SEO description <small>{{ seoDescription().length }}/160</small></span><textarea name="seoDescription" [ngModel]="seoDescription()" (ngModelChange)="seoDescription.set($event)" maxlength="160" rows="3" placeholder="Summarize the article for search results"></textarea></label>
+        <p class="seo-schema-note">These SEO values are for preview only; BLOG_POSTS has no SEO columns, so they are not saved.</p>
+        <div class="search-result-preview"><span>wholecraft.in › blog › {{ slug() || 'your-post-slug' }}</span><strong>{{ seoTitle() || title() || 'Your post title' }}</strong><p>{{ seoDescription() || excerpt() || 'Your search description will appear here.' }}</p></div>
+      </section>
+    </form>
+
+    <aside class="blog-editor-sidebar">
+      <section class="editor-card publish-card"><div class="side-card-heading"><span class="material-symbols-outlined">send</span><h2>Publish</h2></div>
+        <div class="publish-status"><span>Status</span><strong><i></i>{{ publishState() }}</strong></div>
+        <div class="publish-status"><span>Visibility</span><strong><span class="material-symbols-outlined">public</span> Public</strong></div>
+        <div class="publish-status"><span>Publish date</span><strong><span class="material-symbols-outlined">calendar_today</span> When published</strong></div>
+        <div class="publish-buttons"><button type="button" class="editor-save-button" [disabled]="saving() || loading() || coverUploading() || !!editorError()" (click)="saveAs('Draft')">Save draft</button><button type="button" class="editor-publish-button" [disabled]="saving() || loading() || coverUploading() || !!editorError()" (click)="saveAs('Published')">Publish now</button></div>
+        <p class="publish-explainer">Publishing writes the post status and date to Supabase.</p>
+      </section>
+
+      <section class="editor-card taxonomy-card"><div class="side-card-heading"><span class="material-symbols-outlined">folder_open</span><h2>Organization</h2></div>
+        <label class="editor-field"><span>Category</span><select name="category" [ngModel]="category()" (ngModelChange)="category.set($event)"><option [ngValue]="null">No category</option>@for (item of categories(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+        <div class="editor-field"><span>Tags</span><div class="tag-picker">@for (tag of tags(); track tag.id) { <button type="button" [class.chosen]="selectedTags().includes(tag.id)" (click)="toggleTag(tag.id)"><span class="material-symbols-outlined">{{ selectedTags().includes(tag.id) ? 'check' : 'add' }}</span>{{ tag.name }}</button> } @empty { <small>No tags yet. Add tags in Blog → Tags.</small> }</div></div>
+        <label class="editor-field"><span>Author</span><input name="author" [value]="authorName()" readonly></label>
+      </section>
+
+      <section class="editor-card cover-card"><div class="side-card-heading"><span class="material-symbols-outlined">image</span><h2>Cover image</h2></div>
+        <div
+          class="cover-dropzone"
+          [class.cover-dropzone-active]="coverDropActive()"
+          [class.cover-dropzone-filled]="coverImagePreviewUrl()"
+          (dragover)="onCoverDragOver($event)"
+          (dragleave)="onCoverDragLeave($event)"
+          (drop)="onCoverDrop($event)"
+        >
+          @if (coverImagePreviewUrl()) {
+            <img class="cover-image-preview" [src]="coverImagePreviewUrl()" [alt]="title() || 'Blog cover preview'">
+            <button type="button" class="cover-remove-button" aria-label="Remove cover image" (click)="clearCoverImage()"><span class="material-symbols-outlined">close</span></button>
+          } @else {
+            <span class="material-symbols-outlined cover-drop-icon">{{ coverUploading() ? 'progress_activity' : 'add_photo_alternate' }}</span>
+            <strong>{{ coverUploading() ? 'Uploading image…' : 'Drop your cover image here' }}</strong>
+            <span class="cover-drop-hint">or choose a file from your device</span>
+            <button type="button" class="cover-browse-button" [disabled]="coverUploading()" (click)="coverFileInput.click()">Browse files</button>
+          }
+        </div>
+        <input #coverFileInput class="cover-file-input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onCoverFileSelection($event)">
+        @if (coverImageError()) { <p class="cover-image-error" role="alert">{{ coverImageError() }}</p> }
+        @if (coverUploading()) { <p class="image-note" role="status">Uploading to Supabase Storage…</p> }
+        <label class="editor-field cover-path-field"><span>Or enter a storage path / public URL</span><input name="coverImagePath" [ngModel]="coverImagePath()" (ngModelChange)="updateCoverImagePath($event)" placeholder="Optional image path"></label>
+        <p class="image-note">JPG, PNG, or WebP · up to 10 MB · stored in the public blog-images bucket.</p>
+      </section>
+
+      <div class="editor-bottom-actions"><button class="discard-button" type="button" (click)="cancel()">Cancel</button><button class="editor-save-button" type="button" [disabled]="saving() || loading() || coverUploading() || !!editorError()" (click)="saveAs('Draft')">Save draft</button></div>
+    </aside>
+  </div>
+</div>
+
+@if (previewOpen()) {
+  <div class="blog-preview-overlay">
+    <div class="blog-preview-toolbar"><button type="button" (click)="previewOpen.set(false)"><span class="material-symbols-outlined">arrow_back</span> Back to editor</button><span>ARTICLE PREVIEW · NOT PUBLISHED</span></div>
+    <article class="blog-preview-article">
+      @if (coverImagePreviewUrl()) { <img class="blog-preview-cover" [src]="coverImagePreviewUrl()" alt=""> }
+      <p class="preview-category">{{ selectedCategoryName() }} <span>·</span> {{ readingMinutes() }} min read</p>
+      <h1>{{ title() || 'Your story title' }}</h1>
+      <p class="preview-excerpt">{{ excerpt() || 'Your introduction will appear here.' }}</p>
+      <div class="preview-author"><span class="avatar">WC</span><span><strong>{{ authorName() }}</strong><small>Wholecraft Studio</small></span></div>
+      <pre>{{ content() || 'Your article content will appear here.' }}</pre>
+    </article>
+  </div>
+}
+@if (toast()) { <div class="editor-toast" role="status"><span class="material-symbols-outlined">info</span>{{ toast() }}</div> }

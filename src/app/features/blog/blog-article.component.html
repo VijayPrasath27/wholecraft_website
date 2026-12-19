@@ -1,0 +1,44 @@
+<app-site-header />
+
+<main class="blog-page article-page">
+  <a class="back-to-blogs" routerLink="/blog"><span aria-hidden="true">←</span> All stories</a>
+
+  @if (loading()) {
+    <div class="blog-state article-state" role="status"><span class="blog-spinner"></span>Loading this story…</div>
+  } @else if (error()) {
+    <div class="blog-state article-state blog-state-error" role="alert">
+      <span class="material-symbols-outlined">cloud_off</span>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="loadArticle()">Try again</button>
+    </div>
+  } @else if (!article()) {
+    <div class="blog-state article-state">
+      <span class="material-symbols-outlined">article</span>
+      <h1>This story isn’t available.</h1>
+      <p>It may have been moved or is not published yet.</p>
+      <a routerLink="/blog">Browse all stories</a>
+    </div>
+  } @else {
+    <article class="blog-article">
+      @if (article()!.coverImageUrl) {
+        <img class="article-cover" [src]="article()!.coverImageUrl" [alt]="article()!.title">
+      }
+      <header class="article-header">
+        <p class="blog-eyebrow"><span></span> {{ article()!.category }}</p>
+        <h1>{{ article()!.title }}</h1>
+        @if (article()!.excerpt) { <p class="article-excerpt">{{ article()!.excerpt }}</p> }
+        <div class="article-byline">
+          <span class="article-avatar">W</span>
+          <span><strong>Wholecraft</strong><small>Editorial</small></span>
+          <span class="byline-divider"></span>
+          <time [attr.datetime]="article()!.publishedAt">{{ formatDate(article()!.publishedAt) }}</time>
+          <span class="byline-divider"></span>
+          <span>{{ readingMinutes(article()!.content) }} min read</span>
+        </div>
+      </header>
+      <div class="article-content" [innerHTML]="markdownHtml(article()!.content)"></div>
+    </article>
+  }
+</main>
+
+<app-site-footer />
