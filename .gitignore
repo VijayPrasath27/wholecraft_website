@@ -39,6 +39,14 @@ testem.log
 /typings
 __screenshots__/
 
+# Supabase public client configuration (generated locally for Angular)
+/.env
+/.env.*
+!/.env.example
+/src/environments/environment.ts
+/src/environments/environment.production.ts
+/src/environments/environment.development.ts
+
 # System files
 .DS_Store
 Thumbs.db

@@ -1,0 +1,57 @@
+<app-site-header />
+
+<main class="blog-page">
+  <section class="blog-intro">
+    <p class="blog-eyebrow"><span></span> WHOLECRAFT JOURNAL</p>
+    <h1>Ideas for a more <em>thoughtful</em> web.</h1>
+    <p class="blog-lede">Notes, lessons, and perspectives from the work of building useful digital experiences.</p>
+  </section>
+
+  <section class="blog-list-section" aria-labelledby="latest-blogs">
+    <div class="blog-section-heading">
+      <div>
+        <p class="blog-eyebrow">THE LATEST</p>
+        <h2 id="latest-blogs">Stories &amp; insights</h2>
+      </div>
+      @if (!loading() && !error()) {
+        <span>{{ posts().length }} {{ posts().length === 1 ? 'article' : 'articles' }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="blog-state" role="status"><span class="blog-spinner"></span>Loading published blogs…</div>
+    } @else if (error()) {
+      <div class="blog-state blog-state-error" role="alert">
+        <span class="material-symbols-outlined">cloud_off</span>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="loadPosts()">Try again</button>
+      </div>
+    } @else if (!posts().length) {
+      <div class="blog-state">
+        <span class="material-symbols-outlined">auto_stories</span>
+        <h3>New stories are on their way.</h3>
+        <p>Published articles from Wholecraft will appear here.</p>
+      </div>
+    } @else {
+      <div class="blog-grid">
+        @for (post of posts(); track post.id) {
+          <a class="blog-card" [routerLink]="['/blog', post.slug]">
+            @if (post.coverImageUrl) {
+              <img class="blog-card-image" [src]="post.coverImageUrl" [alt]="post.title" loading="lazy">
+            } @else {
+              <div class="blog-card-art" aria-hidden="true"><span>W</span><i></i></div>
+            }
+            <div class="blog-card-copy">
+              <div class="blog-meta"><span>{{ post.category }}</span><time [attr.datetime]="post.publishedAt">{{ formatDate(post.publishedAt) }}</time></div>
+              <h3>{{ post.title }}</h3>
+              @if (post.excerpt) { <p>{{ post.excerpt }}</p> }
+              <span class="blog-read-link">Read story <span aria-hidden="true">↗</span></span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </section>
+</main>
+
+<app-site-footer />

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { FrameSequenceService } from './core/services/frame-sequence.service';
 import { CASE_STUDIES } from './data/portfolio.data';
 import { HomePageComponent } from './home-page.component';
@@ -25,6 +26,7 @@ describe('HomePageComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HomePageComponent],
       providers: [
+        provideRouter([]),
         {
           provide: FrameSequenceService,
           useValue: {
